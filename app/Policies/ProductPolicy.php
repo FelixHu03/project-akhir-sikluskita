@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\Product;
+use App\Models\User;
+
+class ProductPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return $user->status === 'approved' && in_array($user->role, ['admin', 'super_admin'], true);
+    }
+
+    public function create(User $user): bool
+    {
+        return $this->viewAny($user);
+    }
+
+    public function update(User $user, Product $product): bool
+    {
+        return $this->viewAny($user);
+    }
+
+    public function delete(User $user, Product $product): bool
+    {
+        return $user->role === 'super_admin' && $user->status === 'approved';
+    }
+}

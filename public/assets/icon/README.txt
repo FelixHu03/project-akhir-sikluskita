@@ -1,0 +1,1 @@
+SIKLUSKITA service icon set. Green #15803d, transparent WebP 256 x 256. Recreated outline symbols based on the previously suggested icon concepts; not verified as exact Lucide SVG exports. Reference: https://lucide.dev/icons/ . Copy the .webp files into public/assets/icon/.
