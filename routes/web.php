@@ -130,7 +130,6 @@ Route::middleware([
     });
 
 Route::middleware('auth')->group(function () {
-
     // Mengambil notifikasi terbaru
     Route::get('/account/notifications', function () {
 
