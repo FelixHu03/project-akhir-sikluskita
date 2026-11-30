@@ -74,6 +74,25 @@ test('midtrans invoices can be created without manual bank settings and retain s
     Http::assertNothingSent();
 });
 
+test('a new subscription checkout redirects to its invoice without a false request key error', function (string $plan): void {
+    $checkout = $this->actingAs($this->customer)->get(route('subscriptions.checkout', $plan))->assertOk();
+    preg_match('/name="request_key" value="([^"]+)"/', $checkout->getContent(), $matches);
+    expect($matches)->toHaveCount(2);
+
+    $payload = ['plan' => $plan, 'provider' => 'midtrans', 'request_key' => $matches[1]];
+    $response = $this->post(route('payments.store'), $payload);
+    $payment = Payment::query()->where('request_key', $matches[1])->sole();
+    $destination = route('payments.show', ['payment' => $payment, 'pay' => 1]);
+
+    $response->assertSessionHasNoErrors()->assertRedirect($destination);
+    expect($payment->kind)->toBe('subscription')
+        ->and($payment->plan)->toBe($plan)
+        ->and($payment->amount)->toBe(config('payments.plans.'.$plan.'.amount'));
+    $this->post(route('payments.store'), $payload)->assertSessionHasNoErrors()->assertRedirect($destination);
+    $this->assertDatabaseCount('payments', 2);
+    Http::assertNothingSent();
+})->with(['basic', 'standard', 'premium']);
+
 test('missing gateway credentials cannot silently fall back or create a payment', function (): void {
     config(['midtrans.server_key' => '']);
     $this->actingAs($this->customer)->postJson(route('payments.store'), ['plan' => 'basic', 'provider' => 'midtrans'])

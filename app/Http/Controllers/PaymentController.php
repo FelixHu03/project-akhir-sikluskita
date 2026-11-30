@@ -8,6 +8,7 @@ use App\Http\Requests\SubmitPaymentProofRequest;
 use App\Models\Payment;
 use App\Models\PaymentSetting;
 use App\Models\PaymentSubmission;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -61,6 +62,7 @@ class PaymentController extends Controller
         ], [
             'user_id' => $request->user()->id,
             'reference' => 'SK-'.Str::ulid(),
+            'kind' => 'subscription',
             'plan' => $request->validated('plan'),
             'service_name' => 'Paket '.$plan['name'].' — 1 bulan',
             'amount' => $plan['amount'],
@@ -124,9 +126,12 @@ class PaymentController extends Controller
     {
         Gate::authorize('view', $payment);
         abort_unless($submission->payment_id === $payment->id, 404);
-        abort_unless(Storage::disk('local')->exists($submission->proof_path), 404);
 
-        return Storage::disk('local')->response($submission->proof_path, 'bukti-'.$payment->reference, [
+        /** @var FilesystemAdapter $proofDisk */
+        $proofDisk = Storage::disk('local');
+        abort_unless($proofDisk->exists($submission->proof_path), 404);
+
+        return $proofDisk->response($submission->proof_path, 'bukti-'.$payment->reference, [
             'Content-Type' => $submission->proof_mime,
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, no-store',

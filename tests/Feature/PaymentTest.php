@@ -48,7 +48,7 @@ test('invoice amounts ownership and status come from the server not from user in
     PaymentSetting::factory()->create();
     $this->actingAs($this->customer)->post(route('payments.store'), [
         'plan' => 'standard', 'amount' => 1, 'user_id' => $this->admin->id, 'status' => 'approved',
-    ])->assertRedirect();
+    ])->assertSessionHasNoErrors()->assertRedirect();
     $payment = Payment::query()->sole();
     expect($payment->amount)->toBe(25000)->and($payment->user_id)->toBe($this->customer->id)
         ->and($payment->status)->toBe('unpaid')->and($payment->approved_at)->toBeNull();
@@ -64,7 +64,7 @@ test('creating an invoice without configured payment instructions is blocked', f
 test('repeating a checkout request does not create duplicate invoices', function (): void {
     PaymentSetting::factory()->create();
     $payload = ['plan' => 'basic', 'request_key' => (string) Str::uuid()];
-    $this->actingAs($this->customer)->post(route('payments.store'), $payload)->assertRedirect();
+    $this->actingAs($this->customer)->post(route('payments.store'), $payload)->assertSessionHasNoErrors()->assertRedirect();
     $payment = Payment::query()->sole();
     $this->post(route('payments.store'), $payload)->assertRedirect(route('payments.show', $payment));
     $this->assertDatabaseCount('payments', 1);
@@ -173,10 +173,19 @@ test('only owners and approved administrators can read evidence', function (): v
     Storage::disk('local')->put($submission->proof_path, 'private evidence');
     $url = route('payments.proof.show', [$payment, $submission]);
     $this->actingAs($this->customer)->get($url)->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff')
-        ->assertHeader('Content-Type', 'image/png');
+        ->assertHeader('Content-Type', 'image/png')
+        ->assertHeader('Content-Security-Policy', "default-src 'none'; sandbox")
+        ->assertStreamedContent('private evidence');
     $other = User::factory()->create(['status' => 'approved']);
     $this->actingAs($other)->get($url)->assertForbidden();
     $this->actingAs($this->admin)->get($url)->assertOk();
+});
+
+test('missing payment evidence returns not found instead of starting a broken stream', function (): void {
+    $payment = Payment::factory()->create(['user_id' => $this->customer->id]);
+    $submission = PaymentSubmission::factory()->create(['payment_id' => $payment->id]);
+
+    $this->actingAs($this->customer)->get(route('payments.proof.show', [$payment, $submission]))->assertNotFound();
 });
 
 test('evidence URLs cannot substitute a submission from another invoice', function (): void {
