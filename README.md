@@ -1,2 +1,16 @@
 # project-akhir-sikluskita
 
+Pada projek ini saya menggunakan beberapa framework:
+1. Laravel versi 13
+2. PHP 8.5.13
+3. Reverb versi 1.14.0
+4. Tailwind versi 4
+5. Fortify untuk login dan register
+6. Midtrans untuk melakukan pembayaran
+
+
+
+Alat dan agent yang membantu:
+1. https://chatgpt.com/share/6b0d8d6e-0014-83ec-90a0-48c55ceda2d1
+2. opencode
+3. unsplash untuk beberapa gambar.
