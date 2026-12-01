@@ -41,6 +41,17 @@ test('home stays useful when the product collection is empty', function (): void
     $this->get('/')->assertOk()->assertSee('Koleksi sedang disiapkan.')->assertSee(route('products.index'), false);
 });
 
+test('home offers the selected educational video after the process and before the product collection', function (): void {
+    $this->get('/')->assertOk()
+        ->assertSeeInOrder(['Nilainya dilanjutkan.', 'id="recycling-video"', 'id="site-home-products"'], false)
+        ->assertSee('data-youtube-video="PAjSFFkFxyQ"', false)
+        ->assertSee('https://www.youtube.com/watch?v=PAjSFFkFxyQ', false)
+        ->assertSee('https://i.ytimg.com/vi/PAjSFFkFxyQ/hqdefault.jpg', false)
+        ->assertSee('MDP TV (Kampus Inovasi)')
+        ->assertSee('Tekan Play untuk memulai.')
+        ->assertDontSee('<iframe', false);
+});
+
 test('the service page preserves configured prices quotation periods and readable facility comparisons', function (): void {
     config(['payments.plans.basic.amount' => 42000]);
     $this->get('/service')->assertOk()->assertSee('Rp42.000')

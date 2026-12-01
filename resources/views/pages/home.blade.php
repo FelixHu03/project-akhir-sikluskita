@@ -76,7 +76,35 @@
         </div>
     </section>
 
-    <section class="sk-wrap sk-section">
+    <section id="recycling-video" class="sk-wrap sk-section" aria-labelledby="recycling-video-heading">
+        <div class="sk-video-grid">
+            <div>
+                <p class="sk-eyebrow">Luangkan sekitar 3 menit</p>
+                <h2 id="recycling-video-heading" class="sk-heading mt-5">Lihat bagaimana<br>siklusnya <em>berlanjut.</em></h2>
+                <p class="sk-copy mt-5">Sebelum diolah kembali, sampah perlu dipilah. Kenali contoh penerapan alat pemilah organik dan anorganik melalui video pilihan ini.</p>
+                <a href="https://www.youtube.com/watch?v=PAjSFFkFxyQ" target="_blank" rel="noopener noreferrer" class="sk-text-link mt-6">Buka di YouTube <span aria-hidden="true">↗</span></a>
+            </div>
+            <figure class="min-w-0">
+                <div class="sk-video-frame" data-youtube-video="PAjSFFkFxyQ" data-video-title="Penerapan Alat Pemilah Sampah Organik–Anorganik Berbasis Kecerdasan Buatan">
+                    <a href="https://www.youtube.com/watch?v=PAjSFFkFxyQ" target="_blank" rel="noopener noreferrer" data-video-trigger class="sk-video-preview"
+                        aria-label="Muat pemutar video tentang pemilahan sampah, sekitar 3 menit">
+                        <img src="https://i.ytimg.com/vi/PAjSFFkFxyQ/hqdefault.jpg" alt="" loading="lazy" width="480" height="360" referrerpolicy="no-referrer">
+                        <span class="sk-video-play" aria-hidden="true">
+                            <svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor"><path d="m8 4 12 8-12 8V4Z"/></svg>
+                        </span>
+                        <span class="sk-video-duration" aria-hidden="true">± 3 menit</span>
+                    </a>
+                </div>
+                <figcaption class="sk-video-caption">
+                    <p class="font-medium text-[#193e2d]">Penerapan Alat Pemilah Sampah Organik–Anorganik Berbasis Kecerdasan Buatan</p>
+                    <p>Sumber: MDP TV (Kampus Inovasi) · YouTube</p>
+                    <p>Pemutar dimuat setelah pratinjau diklik. Tekan Play untuk memulai. Jika video tidak tersedia di sini, gunakan tautan YouTube.</p>
+                </figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <section class="sk-wrap sk-section sk-rule">
         <div class="sk-section-head">
             <div><p class="sk-eyebrow">Dari material, menjadi manfaat</p><h2 class="sk-heading">Pernah terpakai.<br>Sekarang <em>berguna lagi.</em></h2></div>
             <a href="{{ route('products.index') }}" class="sk-text-link">Jelajahi koleksi <span aria-hidden="true">↗</span></a>

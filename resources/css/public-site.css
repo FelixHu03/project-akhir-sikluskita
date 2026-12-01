@@ -106,6 +106,16 @@
 .sk-process-list li:first-child { padding-top: 0; }
 .sk-process-list h3 { font-size: 23px; font-weight: 500; letter-spacing: -.03em; }
 .sk-process-list p { margin-top: 8px; font-size: 14px; line-height: 1.75; color: var(--sk-muted); }
+.sk-video-grid { display: grid; grid-template-columns: .8fr 1.4fr; align-items: center; gap: 65px; }
+.sk-video-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 7px; background: var(--sk-ink); }
+.sk-video-preview { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.sk-video-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .85; transition: opacity .2s; }
+.sk-video-preview:hover img { opacity: 1; }
+.sk-video-play { position: relative; display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; padding-left: 3px; border: 1px solid var(--sk-line); border-radius: 50%; background: var(--sk-paper); color: var(--sk-ink); }
+.site-shell .sk-video-preview:focus-visible { outline-offset: -5px; outline-color: var(--sk-lime); }
+.sk-video-duration { position: absolute; right: 14px; bottom: 14px; padding: 6px 10px; border-radius: 3px; background: #193e2de6; color: #fff; font-size: 11px; }
+.sk-video-player { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.sk-video-caption { display: grid; gap: 6px; margin-top: 16px; color: var(--sk-muted); font-size: 11px; line-height: 1.8; }
 .sk-home-products { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .sk-collection-item img { width: 100%; aspect-ratio: 1.1; object-fit: cover; border-radius: 6px; background: #e9eddf; }
 .sk-collection-item h3 { margin-top: 17px; font-size: 20px; font-weight: 500; letter-spacing: -.03em; overflow-wrap: anywhere; }
@@ -236,7 +246,7 @@
     .sk-account-actions { justify-content: space-between; }
     .sk-home-hero { gap: 35px; }
     .sk-header-inner { min-height: 76px; }
-    .sk-process-grid, .sk-about-story, .sk-faq-layout { gap: 45px; }
+    .sk-process-grid, .sk-about-story, .sk-faq-layout, .sk-video-grid { gap: 45px; }
     .sk-service-hero-inner, .sk-product-hero { gap: 45px; }
     .sk-corporate-head, .sk-story-grid { gap: 45px; }
     .sk-intro-grid { gap: 35px; }
@@ -264,7 +274,8 @@
     .sk-service-item img { aspect-ratio: .95; }
     .sk-service-item h3 { margin-top: 0; font-size: 22px; }
     .sk-service-item p { font-size: 12px; }
-    .sk-process-grid, .sk-story-grid, .sk-about-story, .sk-faq-layout { grid-template-columns: 1fr; gap: 35px; }
+    .sk-process-grid, .sk-story-grid, .sk-about-story, .sk-faq-layout, .sk-video-grid { grid-template-columns: 1fr; gap: 35px; }
+    .sk-video-play { width: 60px; height: 60px; }
     .sk-process-list li { gap: 12px; grid-template-columns: 28px 1fr 20px; }
     .sk-home-products { grid-template-columns: 1fr; gap: 30px; }
     .sk-collection-item { display: grid; grid-template-columns: .75fr 1fr; align-items: center; gap: 22px; }

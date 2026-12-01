@@ -7,8 +7,10 @@ import './public-content';
 import './midtrans';
 import { mountProductCheckout } from './product-checkout';
 import { mountSiteNavigation } from './site-navigation';
+import { mountYouTubeVideo } from './youtube-video';
 
 document.addEventListener('DOMContentLoaded', () => {
     mountSiteNavigation();
     document.querySelectorAll('[data-product-checkout]').forEach(mountProductCheckout);
+    document.querySelectorAll('[data-youtube-video]').forEach(mountYouTubeVideo);
 });
