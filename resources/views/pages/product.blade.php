@@ -2,7 +2,6 @@
 @section('title', 'Produk Daur Ulang | SIKLUSKITA')
 @section('description', 'Jelajahi produk hasil daur ulang SiklusKita. Lihat harga dan stok, pilih pembelian pcs atau lusin, lalu bayar melalui Midtrans.')
 @section('main')
-    <x-announcements page="product" />
     <section class="sk-wrap sk-product-hero">
         <div>
             <p class="sk-eyebrow">Koleksi SiklusKita / Daur ulang</p>

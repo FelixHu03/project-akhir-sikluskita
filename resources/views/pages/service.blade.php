@@ -50,7 +50,6 @@
             ['Bagaimana dengan poin dan penukaran kupon?', 'Fitur Poin Bank Sampah dan penukarannya masih dalam pengembangan. Informasi penggunaannya akan disampaikan ketika fitur tersedia; jangan menganggapnya sebagai saldo atau manfaat yang sudah aktif.'],
         ];
     @endphp
-    <x-announcements page="service" />
     <section class="sk-service-hero">
         <div class="sk-wrap sk-service-hero-inner">
             <div>

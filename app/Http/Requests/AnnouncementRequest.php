@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Announcement;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -30,7 +31,18 @@ class AnnouncementRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string', 'max:10000'],
-            'page' => ['required', 'in:all,home,about,service,product'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'video' => ['nullable', 'file', 'mimetypes:video/mp4,video/webm', 'max:20480'],
+            'youtube_url' => [
+                'nullable',
+                'string',
+                'max:255',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (Announcement::youtubeIdFrom($value) === null) {
+                        $fail('Link YouTube tidak valid. Gunakan link video, contoh: https://www.youtube.com/watch?v=XXXXXXXXXXX');
+                    }
+                },
+            ],
             'is_active' => ['required', 'boolean'],
             'published_at' => ['nullable', 'date'],
         ];

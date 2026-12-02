@@ -5,7 +5,7 @@
 @section('main')
     <section data-content-manager data-resource="announcements">
         <h1 class="text-2xl font-bold text-[#005322]">Announcements</h1>
-        <p class="mt-2 text-sm text-gray-500">Kelola pengumuman. Perubahan tampil otomatis di halaman pengunjung.</p>
+        <p class="mt-2 text-sm text-gray-500">Kelola pengumuman beserta gambar dan videonya. Pengumuman aktif tampil otomatis di halaman Home, tepat di bawah bagian "Pilah dari sumbernya".</p>
         <p data-realtime-status role="status" class="mt-3 text-xs text-gray-500">Menghubungkan pembaruan otomatis...</p>
         <p data-manager-feedback role="status" class="mt-3 text-sm text-green-800"></p>
         <p data-update-notice role="status" class="mt-3 hidden rounded-lg bg-green-100 p-3 text-sm text-green-800">
@@ -22,7 +22,7 @@
 
         <div class="my-6 rounded-xl border border-gray-200 bg-white p-5 sm:p-6">
             <h2 class="mb-5 text-lg font-bold text-[#005322]">Buat pengumuman</h2>
-            <form action="{{ route('admin.announcements.store') }}" method="POST" data-async-form data-reset-on-success class="space-y-4">
+            <form action="{{ route('admin.announcements.store') }}" method="POST" data-async-form data-reset-on-success class="space-y-4" enctype="multipart/form-data">
                 @csrf
                 @include('admin.announcements.fields', ['announcement' => null])
                 <button class="rounded-lg bg-[#005322] px-5 py-3 text-sm font-semibold text-white disabled:opacity-50">Simpan pengumuman</button>
@@ -35,7 +35,7 @@
                     <thead class="bg-gray-50 text-xs uppercase text-gray-500">
                         <tr>
                             <th class="px-5 py-4">Pengumuman</th>
-                            <th class="px-5 py-4">Halaman</th>
+                            <th class="px-5 py-4">Media</th>
                             <th class="px-5 py-4">Status / Jadwal</th>
                             <th class="px-5 py-4">Tindakan</th>
                         </tr>
@@ -47,7 +47,24 @@
                                     <p class="font-semibold">{{ $announcement->title }}</p>
                                     <p class="mt-1 line-clamp-2 break-words text-gray-500">{{ $announcement->content }}</p>
                                 </td>
-                                <td class="px-5 py-4">{{ ucfirst($announcement->page) }}</td>
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center gap-2">
+                                        @if ($announcement->image)
+                                            <img src="{{ asset('storage/'.$announcement->image) }}" alt="" loading="lazy"
+                                                class="h-12 w-20 rounded-md border border-gray-200 object-cover">
+                                        @endif
+                                        @if ($announcement->video)
+                                            <span class="rounded-md bg-gray-900 px-2 py-1 text-xs font-semibold text-white">Video</span>
+                                        @endif
+                                        @if ($announcement->youtube_video_id)
+                                            <a href="{{ $announcement->youtube_url }}" target="_blank" rel="noopener noreferrer"
+                                                class="rounded-md bg-red-600 px-2 py-1 text-xs font-semibold text-white">YouTube</a>
+                                        @endif
+                                        @unless ($announcement->image || $announcement->video || $announcement->youtube_video_id)
+                                            <span class="text-xs text-gray-400">Tanpa media</span>
+                                        @endunless
+                                    </div>
+                                </td>
                                 <td class="px-5 py-4">
                                     <span class="{{ $announcement->is_active ? 'text-green-700' : 'text-gray-500' }}">
                                         {{ ! $announcement->is_active ? 'Nonaktif' : ($announcement->published_at?->isFuture() ? 'Terjadwal' : 'Aktif') }}
@@ -75,7 +92,7 @@
                         <h2 id="announcement-heading-{{ $announcement->id }}" class="text-lg font-bold text-[#005322]">Edit pengumuman</h2>
                         <button type="button" onclick="this.closest('dialog').close()" aria-label="Tutup dialog" class="text-2xl">&times;</button>
                     </div>
-                    <form action="{{ route('admin.announcements.update', $announcement) }}" method="POST" data-async-form class="space-y-4">
+                    <form action="{{ route('admin.announcements.update', $announcement) }}" method="POST" data-async-form class="space-y-4" enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
                         @include('admin.announcements.fields', ['announcement' => $announcement])

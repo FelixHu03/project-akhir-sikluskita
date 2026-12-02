@@ -19,11 +19,20 @@ test('the four public pages share accessible navigation without placeholder link
         ->assertSee('class="site-shell', false)->assertSee('id="main-content"', false)
         ->assertSee('Lewati ke konten utama')->assertSee('aria-current="page"', false)
         ->assertSee('id="menuToggle"', false)->assertSee('aria-controls="navbarMenu"', false)
-        ->assertSee('id="site-announcements"', false)->assertDontSee('href="#"', false)
+        ->assertDontSee('href="#"', false)
         ->assertDontSee('fonts.googleapis.com', false);
     $html = $response->getContent();
     expect(substr_count($html, '<h1 '))->toBe(1);
 })->with(['/', '/about', '/service', '/product']);
+
+test('announcements appear only on home directly below the principles', function (): void {
+    $this->get('/')->assertOk()
+        ->assertSeeInOrder(['Pilah dari sumbernya', 'Kelola lebih teratur', 'id="site-announcements"', 'Mulai dari tempat'], false);
+
+    foreach (['/about', '/service', '/product'] as $path) {
+        $this->get($path)->assertOk()->assertDontSee('id="site-announcements"', false);
+    }
+});
 
 test('home showcases the first three active catalog products in admin controlled order', function (): void {
     Product::factory()->create(['name' => 'Ordinary Fourth']);
@@ -73,9 +82,25 @@ test('the new public shell keeps private customer actions and logout working', f
         ->assertDontSee('Mulai bersama');
 });
 
-test('public announcements remain page scoped and escape administrator entered content', function (): void {
+test('public announcements escape administrator entered content', function (): void {
     Announcement::factory()->create(['title' => 'Home <script>alert(1)</script>', 'page' => 'home', 'content' => 'Info rumah']);
-    Announcement::factory()->create(['title' => 'Private Service Notice', 'page' => 'service']);
     $this->get('/')->assertOk()->assertSee('Home &lt;script&gt;', false)
-        ->assertDontSee('<script>alert(1)</script>', false)->assertDontSee('Private Service Notice');
+        ->assertDontSee('<script>alert(1)</script>', false);
+});
+
+test('home announcements show uploaded media and paginate by ten', function (): void {
+    Announcement::factory()->create(['title' => 'With Image', 'image' => 'announcements/images/a.jpg', 'published_at' => now()->subMinute()]);
+    Announcement::factory()->create(['title' => 'With Video', 'video' => 'announcements/videos/a.mp4', 'published_at' => now()->subMinutes(2)]);
+    Announcement::factory()->count(9)->sequence(fn ($sequence) => [
+        'title' => 'Bulk '.$sequence->index,
+        'published_at' => now()->subHours($sequence->index + 1),
+    ])->create();
+
+    $this->get('/')->assertOk()
+        ->assertSee('storage/announcements/images/a.jpg', false)
+        ->assertSee('storage/announcements/videos/a.mp4', false)
+        ->assertSee('announcement_page=2', false)
+        ->assertDontSee('Bulk 8');
+
+    $this->get('/?announcement_page=2')->assertOk()->assertSee('Bulk 8')->assertDontSee('With Image');
 });

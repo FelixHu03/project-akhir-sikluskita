@@ -2,7 +2,6 @@
 @section('title', 'Tentang Kami | SIKLUSKITA')
 @section('description', 'Kenali SiklusKita: pendekatan, visi, dan komitmen kami untuk pengelolaan sampah yang lebih bertanggung jawab.')
 @section('main')
-    <x-announcements page="about" />
     <section class="sk-wrap sk-page-intro">
         <p class="sk-eyebrow">Tentang SiklusKita</p>
         <div class="sk-intro-grid">

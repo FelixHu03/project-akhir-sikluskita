@@ -78,15 +78,89 @@ test('editing an announcement broadcasts the change', function (): void {
     Event::assertDispatchedTimes(SiteContentUpdated::class, 1);
 });
 
-test('announcement validation rejects invalid pages and missing content without broadcasting', function (): void {
+test('announcement validation rejects missing content and unsupported media without broadcasting', function (): void {
     $this->actingAs($this->admin)->postJson(route('admin.announcements.store'), [
         ...$this->announcementData,
-        'page' => 'admin',
         'content' => '',
-    ])->assertUnprocessable()->assertJsonValidationErrors(['page', 'content']);
+        'image' => UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf'),
+        'video' => UploadedFile::fake()->create('clip.avi', 10, 'video/x-msvideo'),
+    ])->assertUnprocessable()->assertJsonValidationErrors(['content', 'image', 'video']);
 
     $this->assertDatabaseCount('announcements', 0);
     Event::assertNotDispatched(SiteContentUpdated::class);
+});
+
+test('announcements store uploaded images and videos and always target home', function (): void {
+    $this->actingAs($this->admin)->post(route('admin.announcements.store'), [
+        ...$this->announcementData,
+        'page' => 'service',
+        'image' => UploadedFile::fake()->image('poster.jpg'),
+        'video' => UploadedFile::fake()->create('clip.mp4', 500, 'video/mp4'),
+    ], ['Accept' => 'application/json'])->assertOk();
+
+    $announcement = Announcement::query()->sole();
+    expect($announcement->page)->toBe('home');
+    Storage::disk('public')->assertExists([$announcement->image, $announcement->video]);
+});
+
+test('youtube links are reduced to a safe video id', function (?string $url, ?string $expected): void {
+    expect(Announcement::youtubeIdFrom($url))->toBe($expected);
+})->with([
+    'watch' => ['https://www.youtube.com/watch?v=PAjSFFkFxyQ&t=30s', 'PAjSFFkFxyQ'],
+    'short link' => ['https://youtu.be/PAjSFFkFxyQ?si=abc', 'PAjSFFkFxyQ'],
+    'shorts' => ['https://youtube.com/shorts/PAjSFFkFxyQ', 'PAjSFFkFxyQ'],
+    'mobile live' => ['m.youtube.com/live/PAjSFFkFxyQ', 'PAjSFFkFxyQ'],
+    'embed' => ['https://www.youtube-nocookie.com/embed/PAjSFFkFxyQ', 'PAjSFFkFxyQ'],
+    'other host' => ['https://evil.example/watch?v=PAjSFFkFxyQ', null],
+    'lookalike host' => ['https://youtube.com.evil.example/watch?v=PAjSFFkFxyQ', null],
+    'bad id' => ['https://youtu.be/<script>', null],
+    'channel' => ['https://www.youtube.com/@sikluskita', null],
+    'empty' => ['', null],
+]);
+
+test('administrators can attach, replace, and remove a youtube video', function (): void {
+    $this->actingAs($this->admin)->postJson(route('admin.announcements.store'), [
+        ...$this->announcementData,
+        'youtube_url' => 'https://youtu.be/PAjSFFkFxyQ',
+    ])->assertOk();
+
+    $announcement = Announcement::query()->sole();
+    expect($announcement->youtube_video_id)->toBe('PAjSFFkFxyQ')
+        ->and($announcement->youtube_url)->toBe('https://www.youtube.com/watch?v=PAjSFFkFxyQ');
+
+    $this->get('/')->assertOk()
+        ->assertSee('data-youtube-video="PAjSFFkFxyQ"', false)
+        ->assertSee('https://i.ytimg.com/vi/PAjSFFkFxyQ/hqdefault.jpg', false);
+
+    $this->actingAs($this->admin)->putJson(route('admin.announcements.update', $announcement), [
+        ...$this->announcementData,
+        'youtube_url' => '',
+    ])->assertOk();
+
+    expect($announcement->refresh()->youtube_video_id)->toBeNull();
+});
+
+test('invalid youtube links are rejected', function (): void {
+    $this->actingAs($this->admin)->postJson(route('admin.announcements.store'), [
+        ...$this->announcementData,
+        'youtube_url' => 'https://vimeo.com/123456',
+    ])->assertUnprocessable()->assertJsonValidationErrors(['youtube_url']);
+
+    $this->assertDatabaseCount('announcements', 0);
+});
+
+test('deleting an announcement removes its media files', function (): void {
+    Storage::disk('public')->put('announcements/images/old.jpg', 'x');
+    Storage::disk('public')->put('announcements/videos/old.mp4', 'x');
+    $announcement = Announcement::factory()->create([
+        'image' => 'announcements/images/old.jpg',
+        'video' => 'announcements/videos/old.mp4',
+    ]);
+    $superAdmin = User::factory()->create(['role' => 'super_admin', 'status' => 'approved']);
+
+    $this->actingAs($superAdmin)->deleteJson(route('admin.announcements.destroy', $announcement))->assertOk();
+
+    Storage::disk('public')->assertMissing(['announcements/images/old.jpg', 'announcements/videos/old.mp4']);
 });
 
 test('only super administrators may delete announcements', function (): void {
@@ -101,18 +175,17 @@ test('only super administrators may delete announcements', function (): void {
     Event::assertDispatched(SiteContentUpdated::class);
 });
 
-test('public announcement fragments expose only published content for the requested page', function (): void {
+test('public announcement fragments expose only published content', function (): void {
     Announcement::factory()->create(['title' => 'Visible Home', 'page' => 'home']);
-    Announcement::factory()->create(['title' => 'Visible Everywhere', 'page' => 'all']);
-    Announcement::factory()->create(['title' => 'Hidden Service', 'page' => 'service']);
+    Announcement::factory()->create(['title' => 'Visible Legacy', 'page' => 'service']);
     Announcement::factory()->create(['title' => 'Hidden Inactive', 'is_active' => false]);
     Announcement::factory()->create(['title' => 'Hidden Future', 'published_at' => now()->addDay()]);
     Announcement::factory()->create(['title' => 'Hidden Draft', 'published_at' => null]);
 
-    $this->get(route('content.show', ['section' => 'announcements', 'page' => 'home']))
+    $this->get(route('content.show', ['section' => 'announcements']))
         ->assertOk()->assertHeader('Cache-Control', 'no-store, private')
-        ->assertSee('Visible Home')->assertSee('Visible Everywhere')
-        ->assertDontSee('Hidden Service')->assertDontSee('Hidden Inactive')
+        ->assertSee('Visible Home')->assertSee('Visible Legacy')
+        ->assertDontSee('Hidden Inactive')
         ->assertDontSee('Hidden Future')->assertDontSee('Hidden Draft');
 });
 

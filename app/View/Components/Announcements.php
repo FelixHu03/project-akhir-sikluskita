@@ -9,15 +9,11 @@ use Illuminate\View\Component;
 
 class Announcements extends Component
 {
-    /**
-     * Create a new component instance.
-     */
-    public function __construct(
-        public string $page = 'home',
-    ) {}
+    public const PER_PAGE = 10;
 
     /**
      * Get the view / contents that represent the component.
+     * Pengumuman hanya ditampilkan di halaman Home.
      */
     public function render(): View|Closure|string
     {
@@ -25,13 +21,15 @@ class Announcements extends Component
             ->where('is_active', true)
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now())
-            ->whereIn('page', ['all', $this->page])
             ->orderByDesc('published_at')
-            ->get();
+            ->orderByDesc('id')
+            ->paginate(self::PER_PAGE, ['*'], 'announcement_page')
+            // Tautan tetap mengarah ke Home walaupun dirender lewat endpoint fragment realtime
+            ->withPath(url('/'))
+            ->fragment('announcements');
 
         return view('components.announcements', [
             'announcements' => $announcements,
-            'page' => $this->page,
         ]);
     }
 }

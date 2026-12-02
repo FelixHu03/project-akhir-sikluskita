@@ -1,6 +1,7 @@
 import { onReady, watchFragment } from './realtime';
 import { mountCarousel } from './carousel';
 import { mountProductSearch } from './product-catalog';
+import { mountYouTubeVideo } from './youtube-video';
 
 onReady(() => {
     document.querySelectorAll('[data-public-content]').forEach(container => {
@@ -18,6 +19,8 @@ onReady(() => {
             },
             onChange: () => {
                 if (container.dataset.resource === 'sliders') cleanup = mountCarousel(container);
+                // Pengumuman baru dari pembaruan realtime perlu pemutar YouTube-nya dipasang ulang
+                container.querySelectorAll('[data-youtube-video]').forEach(mountYouTubeVideo);
                 productSearch?.afterReplace();
             },
             onSuccess: () => productSearch?.onSuccess(),

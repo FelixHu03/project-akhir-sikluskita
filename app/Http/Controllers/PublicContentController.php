@@ -13,12 +13,12 @@ class PublicContentController extends Controller
      */
     public function __invoke(Request $request, string $section): Response
     {
-        $validated = $request->validate([
+        $request->validate([
             'page' => ['nullable', 'in:home,about,service,product'],
         ]);
 
         $view = match ($section) {
-            'announcements' => (new Announcements($validated['page'] ?? 'home'))->render(),
+            'announcements' => (new Announcements)->render(),
             'sponsors' => view('components.sponsors'),
             default => view('components.auto-slider'),
         };
